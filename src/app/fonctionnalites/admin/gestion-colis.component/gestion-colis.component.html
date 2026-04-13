@@ -1,0 +1,79 @@
+<div class="space-y-6">
+  <!-- En-tête de la page -->
+  <div>
+    <h2 class="text-2xl font-bold text-gray-800">Gestion des Colis</h2>
+    <p class="text-gray-500">Tous les colis de la plateforme</p>
+  </div>
+
+  <!-- Barre de filtres (Recherche et Sélecteurs) -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+    <div class="relative">
+      <input
+        type="text"
+        placeholder="Rechercher..."
+        class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+      <span class="absolute left-3 top-2.5 text-gray-400">🔍</span>
+    </div>
+
+    <select class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <option value="">Tous les statuts</option>
+      <option value="DEMANDE">Demande</option>
+      <option value="AFFECTE">Affecté</option>
+      <option value="RAMASSE">Ramassé</option>
+      <option value="EN_ROUTE">En route</option>
+      <option value="LIVRE">Livré</option>
+      <option value="ECHEC">Échec</option>
+      <option value="ANNULE">Annulé</option>
+    </select>
+
+    <select class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <option value="">Tous les chauffeurs</option>
+      <!-- On pourra boucler sur les chauffeurs ici plus tard -->
+    </select>
+  </div>
+
+  <!-- Tableau des Colis -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-slate-100">
+      <tr>
+        <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">ID Colis</th>
+        <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Boutique</th>
+        <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Client</th>
+        <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Statut</th>
+        <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Chauffeur</th>
+        <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Actions</th>
+      </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        @for (item of colis; track item.id) {
+          <!-- Ce bloc s'affiche s'il y a des colis -->
+          <tr>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">{{ item.id }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Boutique A</td> <!-- On pourra dynamiser plus tard -->
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ item.destinataire }}</td>
+            <td class="px-6 py-4 whitespace-nowrap">
+        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+          {{ item.statut }}
+        </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Chauffeur X</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-600 hover:underline cursor-pointer">Détails</td>
+          </tr>
+        } @empty {
+          <!-- Ce bloc s'affiche AUTOMATIQUEMENT si la liste est vide -->
+          <tr>
+            <td colspan="6" class="px-6 py-12 text-center">
+              <div class="flex flex-col items-center justify-center text-gray-400">
+                <div class="text-4xl mb-4">📦</div>
+                <p class="text-lg font-bold text-gray-800">Aucun colis</p>
+                <p class="text-gray-500">Aucun colis trouvé.</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+
+    </table>
+  </div>
+</div>

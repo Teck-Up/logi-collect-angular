@@ -1,0 +1,132 @@
+<div class="space-y-6">
+  <div>
+    <h2 class="text-2xl font-bold text-gray-800">Dashboard Admin</h2>
+    <p class="text-gray-500">Vue d'ensemble de la plateforme</p>
+  </div>
+
+  <!-- Niveau 1 : Indicateurs Clés (KPIs globaux) -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Carte 1: Total Colis -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex justify-between items-start">
+      <div>
+        <p class="text-sm font-medium text-gray-500">Total Colis</p>
+        <p class="text-3xl font-bold text-gray-900">{{ totalColis() }}</p> <!-- Dynamique via computed signal -->
+      </div>
+      <div class="p-2 bg-gray-50 rounded-lg">📦</div>
+    </div>
+
+    <!-- Carte 2: Boutiques (statique pour l'instant, nécessite un service dédié) -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex justify-between items-start">
+      <div>
+        <p class="text-sm font-medium text-gray-500">Boutiques</p>
+        <p class="text-3xl font-bold text-gray-900">1</p>
+      </div>
+      <div class="p-2 bg-gray-50 rounded-lg">🏠</div>
+    </div>
+
+    <!-- Carte 3: Chauffeurs (statique pour l'instant, nécessite un service dédié) -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex justify-between items-start">
+      <div>
+        <p class="text-sm font-medium text-gray-500">Chauffeurs</p>
+        <p class="text-3xl font-bold text-gray-900">1</p>
+      </div>
+      <div class="p-2 bg-gray-50 rounded-lg">👤</div>
+    </div>
+
+    <!-- Carte 4: Disponibles (statique pour l'instant, nécessite un service dédié) -->
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex justify-between items-start">
+      <div>
+        <p class="text-sm font-medium text-gray-500">Disponibles</p>
+        <p class="text-3xl font-bold text-gray-900">1</p>
+      </div>
+      <div class="p-2 bg-gray-50 rounded-lg">🚚</div>
+    </div>
+  </div>
+
+  <!-- Niveau 2 : Compteurs de Statuts (KPIs par statut de colis) -->
+  <div class="grid grid-cols-2 md:grid-cols-7 gap-2">
+    <!-- Bloc pour le statut 'demande' -->
+    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 text-center">
+      <p class="text-xl font-bold text-gray-900">{{ colisEnDemande() }}</p> <!-- Dynamique via computed signal -->
+      <p class="text-xs text-gray-500 uppercase">Demande</p>
+    </div>
+    <!-- Bloc pour le statut 'affecte' -->
+    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 text-center">
+      <p class="text-xl font-bold text-gray-900">{{ colisAffectes() }}</p> <!-- Dynamique via computed signal -->
+      <p class="text-xs text-gray-500 uppercase">Affecté</p>
+    </div>
+    <!-- Bloc pour le statut 'ramassé' -->
+    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 text-center">
+      <p class="text-xl font-bold text-gray-900">{{ colisRamasses() }}</p> <!-- Dynamique via computed signal -->
+      <p class="text-xs text-gray-500 uppercase">Ramassé</p>
+    </div>
+    <!-- Bloc pour le statut 'en cours' -->
+    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 text-center">
+      <p class="text-xl font-bold text-gray-900">{{ colisEnCours() }}</p> <!-- Dynamique via computed signal -->
+      <p class="text-xs text-gray-500 uppercase">En route</p>
+    </div>
+    <!-- Bloc pour le statut 'livré' -->
+    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 text-center">
+      <p class="text-xl font-bold text-gray-900">{{ colisLivres() }}</p> <!-- Dynamique via computed signal -->
+      <p class="text-xs text-gray-500 uppercase">Livré</p>
+    </div>
+    <!-- Bloc pour le statut 'échec' -->
+    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 text-center">
+      <p class="text-xl font-bold text-gray-900">{{ colisEchec() }}</p> <!-- Dynamique via computed signal -->
+      <p class="text-xs text-gray-500 uppercase">Échec</p>
+    </div>
+    <!-- Bloc pour le statut 'annulé' -->
+    <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 text-center">
+      <p class="text-xl font-bold text-gray-900">{{ colisAnnules() }}</p> <!-- Dynamique via computed signal -->
+      <p class="text-xs text-gray-500 uppercase">Annulé</p>
+    </div>
+  </div>
+
+  <!-- Niveau 3 : Colis Récents -->
+  <div class="bg-white shadow rounded-lg p-4">
+    <h2 class="text-lg font-semibold mb-4">Colis Récents</h2>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+        <tr>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID Colis</th>
+          <th scope="col" class="px-6 py-4 whitespace-nowrap text-sm text-gray-500  uppercase tracking-wider">Boutique</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Client</th>
+
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date Création</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+
+
+        </tr>
+        </thead>
+
+        <tbody class="bg-white divide-y divide-gray-200">
+          @for (colisItem of this.colis().data ; track colisItem._id) {
+            <tr>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#{{ colisItem._id }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ colisItem?.shopId.shopName || 'Non assigné' }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ colisItem.status }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ colisItem.clientId.fullName || 'N/A' }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ colisItem.createdAt | date:'shortDate' }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <button (click)="voirDetailsColis(colisItem._id)" class="text-indigo-600 hover:text-indigo-900">Détails</button>
+              </td>
+            </tr>
+          } @empty {
+            <!-- Ce bloc s'affiche AUTOMATIQUEMENT si la liste est vide -->
+            <tr>
+              <td colspan="5" class="px-6 py-12 text-center">
+                <div class="flex flex-col items-center justify-center text-gray-400">
+                  <div class="text-4xl mb-4">📦</div>
+                  <p class="text-lg font-bold text-gray-800">Aucun colis</p>
+                  <p class="text-gray-500">Aucun colis trouvé.</p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

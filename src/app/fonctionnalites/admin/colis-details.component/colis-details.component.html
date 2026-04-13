@@ -1,0 +1,196 @@
+<div class="space-y-6">
+  @if (loading()) {
+    <div class="text-center p-8">
+      <p class="text-lg text-gray-600">Chargement des détails du colis...</p>
+    </div>
+  } @else if (error()) {
+    <div class="text-center p-8 text-red-600">
+      <p class="text-lg">Erreur: {{ error() }}</p>
+      <button (click)="goBack()" class="mt-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">Retour</button>
+    </div>
+  } @else if (colis()) {
+    <!-- Contenu principal une fois le colis chargé -->
+    <div class="flex items-start justify-between">
+      <div class="space-y-1">
+        <div class="flex items-center gap-3">
+          <h1 class="text-3xl font-bold text-gray-900 font-mono">
+            #{{ colis()!._id?.slice(-8).toUpperCase() }}
+          </h1>
+          <!-- Remplacer StatusBadge par un div simple avec des classes Tailwind pour le style -->
+          <div [ngClass]="{
+            'bg-blue-100 text-blue-800': colis()!.status === 'demande',
+            'bg-yellow-100 text-yellow-800': colis()!.status === 'affecte',
+            'bg-orange-100 text-orange-800': colis()!.status === 'ramasse',
+            'bg-purple-100 text-purple-800': colis()!.status === 'en route',
+            'bg-green-100 text-green-800': colis()!.status === 'livre',
+            'bg-red-100 text-red-800': colis()!.status === 'echec',
+            'bg-gray-100 text-gray-800': colis()!.status === 'annule'
+          }" class="px-2.5 py-0.5 rounded-full text-xs font-medium capitalize">
+            {{ colis()!.status }}
+          </div>
+        </div>
+        <p class="text-gray-500">
+          Créé le {{ colis()!.createdAt | date:'shortDate' }}
+        </p>
+      </div>
+      <div class="flex gap-2">
+        <!-- Condition pour Affecter Chauffeur -->
+        @if (colis()?.assignedDriverUserId === null && colis()?.status === 'demande') {
+        <button
+                (click)="handleAssignDriver()"
+                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+          <!-- Icône UserPlus -->
+          <span class="h-4 w-4 mr-2">➕</span>
+          Affecter Chauffeur
+        </button>
+        }
+        <!-- Condition pour Désaffecter Chauffeur -->
+        @if (colis()?.assignedDriverUserId && !['livre', 'echec', 'annule'].includes(colis()?.status)) {
+        <button
+                (click)="handleUnassignDriver()"
+                class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+          <!-- Icône UserMinus -->
+          <span class="h-4 w-4 mr-2">➖</span>
+          Désaffecter Chauffeur
+        </button>
+        }
+      </div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+      <!-- Left column - Details -->
+      <div class="lg:col-span-2 space-y-6">
+        <!-- Shop & Client Info -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center gap-2 mb-4">
+            <!-- Icône Store -->
+            <span class="h-5 w-5">🏪</span>
+            <h3 class="text-lg font-semibold">Informations Boutique & Client</h3>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <p class="text-sm text-gray-500">Boutique</p>
+              <p class="font-medium">{{ getShopName() }}</p>
+              <p class="text-sm text-gray-500">{{ getShopEmail() }}</p>
+            </div>
+            <div>
+              <p class="text-sm text-gray-500">Client</p>
+              <p class="font-medium">{{ getClientName() }}</p>
+              <p class="text-sm text-gray-500">{{ getClientPhone() }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pickup -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center gap-2 mb-4">
+            <!-- Icône MapPin -->
+            <span class="h-5 w-5 text-blue-600">📍</span>
+            <h3 class="text-lg font-semibold">Ramassage</h3>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-start gap-3">
+              <!-- Icône MapPin -->
+              <span class="h-4 w-4 mt-1 text-gray-500">📍</span>
+              <p>{{ colis()!.pickup?.address }}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <!-- Icône UserIcon -->
+              <span class="h-4 w-4 text-gray-500">👤</span>
+              <p>{{ colis()!.pickup?.contactName }}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <!-- Icône Phone -->
+              <span class="h-4 w-4 text-gray-500">📞</span>
+              <p>{{ colis()!.pickup?.contactPhone }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dropoff -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center gap-2 mb-4">
+            <!-- Icône MapPin -->
+            <span class="h-5 w-5 text-red-600">📍</span>
+            <h3 class="text-lg font-semibold">Livraison</h3>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-start gap-3">
+              <!-- Icône MapPin -->
+              <span class="h-4 w-4 mt-1 text-gray-500">📍</span>
+              <p>{{ colis()!.dropoff?.address }}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <!-- Icône UserIcon -->
+              <span class="h-4 w-4 text-gray-500">👤</span>
+              <p>{{ colis()!.dropoff?.contactName }}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <!-- Icône Phone -->
+              <span class="h-4 w-4 text-gray-500">📞</span>
+              <p>{{ colis()!.dropoff?.contactPhone }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Package -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center gap-2 mb-4">
+            <!-- Icône Package -->
+            <span class="h-5 w-5">📦</span>
+            <h3 class="text-lg font-semibold">Colis</h3>
+          </div>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <span class="text-gray-500">Poids:</span>
+              <span class="font-medium">{{ colis()!.package?.weight }} kg</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column - Assignment & Timeline -->
+      <div class="space-y-6">
+        <!-- Assignment -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <div class="flex items-center gap-2 mb-4">
+            <!-- Icône Truck -->
+            <span class="h-5 w-5">🚚</span>
+            <h3 class="text-lg font-semibold">Affectation</h3>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <span class="text-sm text-gray-500">Chauffeur</span>
+              <p class="font-medium">{{ getDriverName() }}</p>
+              <span class="text-sm text-gray-500">Mail</span>
+              <p class="font-medium">{{ getDriverMail() }}</p>
+
+            </div>
+            @if (colis()?.updatedAt && !['demande'].includes(colis()?.status)) {
+            <div >
+              <span class="text-sm text-gray-500">Dernière mise à jour</span>
+                <p class="font-medium">
+                  {{ colis()!.updatedAt | date:'shortDate' }}
+                </p>
+            </div>
+            }
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <h3 class="text-lg font-semibold mb-4">Progression</h3>
+          <ul class="space-y-2">
+            <li [ngClass]="{'font-bold text-blue-600': colis()!.status === 'demande'}">Demande</li>
+            <li [ngClass]="{'font-bold text-yellow-600': colis()!.status === 'affecte'}">Affecté</li>
+            <li [ngClass]="{'font-bold text-orange-600': colis()!.status === 'ramasse'}">Ramassé</li>
+            <li [ngClass]="{'font-bold text-purple-600': colis()!.status === 'en route'}">En route</li>
+            <li [ngClass]="{'font-bold text-green-600': colis()!.status === 'livre'}">Livré</li>
+            <li [ngClass]="{'font-bold text-red-600': colis()!.status === 'echec'}">Échec</li>
+            <li [ngClass]="{'font-bold text-gray-600': colis()!.status === 'annule'}">Annulé</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  }
+</div>

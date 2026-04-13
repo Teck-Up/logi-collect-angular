@@ -1,0 +1,47 @@
+<div class="flex h-screen bg-gray-100">
+  <!-- Barre Latérale (Sidebar) -->
+  <aside class="w-64 bg-blue-800 text-white flex flex-col">
+    <div class="p-6 text-2xl font-bold border-b border-blue-700">
+      Logi-collect
+    </div>
+    <nav class="flex-1 p-4 space-y-2">
+
+      <a routerLink="/admin/accueil" routerLinkActive="bg-blue-900" class="block py-2.5 px-4 rounded transition duration-200 hover:bg-blue-700">
+        Tableau de bord
+      </a>
+      <a routerLink="/admin/colis" routerLinkActive="bg-blue-900" class="block py-2.5 px-4 rounded transition duration-200 hover:bg-blue-700">
+        Gestion des Colis
+      </a>
+      <a routerLink="/admin/chauffeurs" routerLinkActive="bg-blue-900" class="block py-2.5 px-4 rounded transition duration-200 hover:bg-blue-700">
+        Gestion des Chauffeurs
+      </a>
+      <a routerLink="/admin/boutiques" routerLinkActive="bg-blue-900" class="block py-2.5 px-4 rounded transition duration-200 hover:bg-blue-700">
+        Gestion des Boutiques
+      </a>
+    </nav>
+    <div class="p-4 border-t border-blue-700">
+      <button (click)="quitter()" class="w-full text-left py-2 px-4 rounded hover:bg-red-600 transition duration-200">
+        Déconnexion
+      </button>
+    </div>
+  </aside>
+
+  <!-- Contenu Principal -->
+  <main class="flex-1 overflow-y-auto p-8">
+    <header class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-semibold text-gray-800">Administration</h1>
+      <div class="text-gray-600">Bienvenue, {{ utilisateur()?.nom || 'Utilisateur' }} !</div>
+
+    </header>
+
+    <!-- Zone des statistiques (simulée) -->
+
+
+    <!-- Ici nous mettrons la liste des colis plus tard -->
+    <div class="bg-white rounded-lg shadow-sm p-6">
+      <router-outlet></router-outlet>
+
+
+    </div>
+  </main>
+</div>
