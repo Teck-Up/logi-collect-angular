@@ -1,1 +1,94 @@
-<p>gestion-boutiques.component works!</p>
+<div class="space-y-6 p-6">
+  <!-- Header -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">Gestion des Boutiques</h1>
+      <p class="text-gray-500">Toutes les boutiques inscrites sur la plateforme</p>
+    </div>
+    <button (click)="handleOpenCreate()" class="flex items-center bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+      <span class="mr-2">＋</span> Créer Boutique
+    </button>
+  </div>
+
+  <!-- Search -->
+  <input
+    type="text"
+    [ngModel]="searchQuery()"
+    (ngModelChange)="searchQuery.set($event)"
+    placeholder="Rechercher par nom ou email..."
+    class="max-w-sm w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none"
+  />
+
+  <!-- Table -->
+  <div class="border rounded-lg overflow-hidden bg-white shadow-sm">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nom</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
+        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+      </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-200">
+        @for (shop of filteredShops(); track shop._id) {
+          <tr>
+            <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ shop.shopName }}</td>
+            <td class="px-6 py-4 text-sm text-gray-500">{{ shop.email }}</td>
+            <td class="px-6 py-4">
+              <span [class]="shop.status === 'active' ? 'text-green-600 bg-green-100' : 'text-red-600 bg-red-100'" class="px-2 py-1 rounded-full text-xs font-semibold">
+                {{ shop.status === 'active' ? 'Actif' : 'Inactif' }}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-right">
+              <button (click)="handleEdit(shop)" class="text-blue-600 hover:text-blue-900 mr-3">Modifier</button>
+              <button class="text-red-600 hover:text-red-900" (click)="handleDelete(shop._id)">Supprimer</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="px-6 py-10 text-center text-gray-500">Aucune boutique trouvée.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal (Simple implementation) -->
+  @if (isModalOpen()) {
+    <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+      <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-2xl">
+        <h2 class="text-xl font-bold mb-4">{{ editingShop() ? 'Modifier' : 'Créer' }} la boutique</h2>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Nom de la boutique</label>
+            <input [(ngModel)]="formShopName" class="w-full border rounded-md p-2" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Email</label>
+            <input [(ngModel)]="formEmail" [disabled]="!!editingShop()" class="w-full border rounded-md p-2 bg-gray-50" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Mot de passe (laisser vide pour ne pas changer)</label>
+            <input [(ngModel)]="formPassword" class="w-full border rounded-md p-2" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Statut</label>
+            <select [(ngModel)]="formStatus" class="w-full border rounded-md p-2">
+              <option value="active">Actif</option>
+              <option value="disabled">Inactif</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 mt-6">
+          <button (click)="isModalOpen.set(false)" class="px-4 py-2 border rounded-md hover:bg-gray-50">Annuler</button>
+          <button (click)="handleSave()" [disabled]="submitting()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+            {{ submitting() ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

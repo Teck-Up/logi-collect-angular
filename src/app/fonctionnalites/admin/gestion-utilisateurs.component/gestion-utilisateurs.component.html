@@ -1,0 +1,173 @@
+<div class="space-y-6 p-6 bg-gray-50 min-h-screen">
+  <!-- En-tête -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">Gestion des Utilisateurs</h1>
+      <p class="text-gray-500">Liste de tous les utilisateurs enregistrés sur la plateforme</p>
+    </div>
+    <button
+      (click)="handleOpenCreate()"
+      class="flex items-center justify-center bg-blue-600 text-white px-5 py-2.5 rounded-xl hover:bg-blue-700 transition-all shadow-sm font-medium">
+      <span class="text-xl mr-2">+</span> Ajouter un Utilisateur
+    </button>
+  </div>
+
+  <!-- Barre de filtres -->
+  <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+    <div class="relative max-w-md">
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+      <input
+        type="text"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        placeholder="Rechercher par nom, email ou rôle..."
+        class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+      />
+    </div>
+  </div>
+
+  <!-- Affichage des états de chargement et d'erreur -->
+  @if (loading()) {
+    <div class="text-center p-8">
+      <p class="text-lg text-gray-600">Chargement des utilisateurs...</p>
+    </div>
+  } @else if (error()) {
+    <div class="text-center p-8 text-red-600">
+      <p class="text-lg">Erreur: {{ error() }}</p>
+      <button (click)="loadUsers()" class="mt-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">Réessayer</button>
+    </div>
+  } @else {
+    <!-- Tableau des Utilisateurs -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nom</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Rôle</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
+          <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+        </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 bg-white">
+          @for (user of filteredUsers(); track user._id) {
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="font-semibold text-gray-900">{{ user.fullName }}</div>
+                <div class="text-xs text-gray-400">ID: {{ user._id?.substring(0,8) }}...</div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ user.email }}</td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold"
+                      [ngClass]="{
+                        'bg-blue-100 text-blue-700': user.role === 'ADMIN',
+                        'bg-green-100 text-green-700': user.role === 'DRIVER',
+                        'bg-purple-100 text-purple-700': user.role === 'SHOP_MANAGER',
+                        'bg-gray-100 text-gray-700': user.role === 'CLIENT'
+                      }">
+                  {{ user.role }}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span [class]="user.status === 'active' ? 'text-green-600 bg-green-100' : 'text-red-600 bg-red-100'" class="px-2 py-1 rounded-full text-xs font-semibold">
+                  {{ user.status === 'active' ? 'Actif' : 'Inactif' }}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <button (click)="handleEdit(user)" class="text-blue-600 hover:text-blue-900 mr-3">Modifier</button>
+                <button (click)="handleDelete(user._id)" class="text-red-600 hover:text-red-900">Supprimer</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="px-6 py-12 text-center text-gray-500">
+                <div class="flex flex-col items-center">
+                  <span class="text-4xl mb-2">👥</span>
+                  <p class="text-lg font-medium">Aucun utilisateur trouvé</p>
+                  <p class="text-sm">Essayez de modifier vos critères de recherche.</p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Modal de Création / Édition -->
+  @if (isModalOpen()) {
+    <div class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all">
+        <!-- Modal Header -->
+        <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+          <h2 class="text-xl font-bold text-gray-800">
+            {{ editingUser() ? 'Modifier l\'Utilisateur' : 'Nouvel Utilisateur' }}
+          </h2>
+          <button (click)="handleCloseModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-6 space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Nom Complet</label>
+            <input
+              [(ngModel)]="formFullName"
+              placeholder="Ex: Jean Dupont"
+              class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Email</label>
+            <input
+              [(ngModel)]="formEmail"
+              [disabled]="!!editingUser()"
+            placeholder="Ex: utilisateur@example.com"
+            class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Mot de passe</label>
+            <input
+              [(ngModel)]="formPassword"
+              type="password"
+              placeholder="{{ editingUser() ? 'Laisser vide pour ne pas changer' : 'Mot de passe' }}"
+              class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Rôle</label>
+            <select [(ngModel)]="formRole" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+              <option value="ADMIN">Admin</option>
+              <option value="DRIVER">Chauffeur</option>
+              <option value="SHOP_MANAGER">Gérant de Boutique</option>
+              <option value="CLIENT">Client</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Statut</label>
+            <select [(ngModel)]="formStatus" class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+              <option value="active">Actif</option>
+              <option value="inactive">Inactif</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
+          <button
+            (click)="handleCloseModal()"
+            class="px-4 py-2 text-gray-600 font-medium hover:text-gray-800">
+            Annuler
+          </button>
+          <button
+            (click)="handleSave()"
+            [disabled]="submitting()"
+            class="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 disabled:bg-blue-300 transition-colors">
+            {{ submitting() ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

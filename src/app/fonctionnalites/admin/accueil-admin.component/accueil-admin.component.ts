@@ -66,5 +66,4 @@ export class AccueilAdminComponent implements OnInit {
   voirDetailsColis(colisId: string): void {
     this.router.navigate(['/admin/colis', colisId]); // Navigue vers l'URL /admin/colis/:id
   }
-  // protected readonly parseJson = parseJson;
 }

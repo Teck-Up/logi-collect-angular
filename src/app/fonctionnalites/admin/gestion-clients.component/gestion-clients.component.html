@@ -1,0 +1,65 @@
+<div class="space-y-6 p-6 bg-gray-50 min-h-screen">
+  <!-- En-tête -->
+
+
+  <!-- Barre de filtres -->
+  <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+    <div class="relative max-w-md">
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+      <input
+        type="text"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        placeholder="Rechercher par nom, téléphone ou boutique..."
+        class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+      />
+    </div>
+  </div>
+
+  <!-- Tableau des Clients -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+      <tr>
+        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Client</th>
+        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Contact</th>
+        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Boutique</th>
+        <th class="px-6 py-4 text-right text-xs font-bold text-gray-500 uppercase tracking-wider">Actions</th>
+      </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-200 bg-white">
+        @for (client of filteredClients(); track client._id) {
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="font-semibold text-gray-900">{{ client.fullName }}</div>
+              <div class="text-xs text-gray-400">ID: {{ client._id.substring(0,8) }}...</div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="flex items-center text-sm text-gray-600">
+                <span class="mr-2">📞</span> {{ client.phone }}
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200">
+                🏢 {{ client.shopId?.shopName || 'N/A' }}
+              </span>
+            </td>
+
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="px-6 py-12 text-center text-gray-500">
+              <div class="flex flex-col items-center">
+                <span class="text-4xl mb-2">👥</span>
+                <p class="text-lg font-medium">Aucun client trouvé</p>
+                <p class="text-sm">Essayez de modifier vos critères de recherche.</p>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+
+</div>

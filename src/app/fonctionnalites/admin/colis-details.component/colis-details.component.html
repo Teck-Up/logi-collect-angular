@@ -34,36 +34,30 @@
         </p>
       </div>
       <div class="flex gap-2">
-        <!-- Condition pour Affecter Chauffeur -->
-        @if (colis()?.assignedDriverUserId === null && colis()?.status === 'demande') {
-        <button
-                (click)="handleAssignDriver()"
-                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-          <!-- Icône UserPlus -->
-          <span class="h-4 w-4 mr-2">➕</span>
-          Affecter Chauffeur
-        </button>
+        <!-- Bouton pour désaffecter le chauffeur -->
+        @if (colis()!.assignedDriverUserId) {
+          <button (click)="handleUnassignDriver()" class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+            <span class="h-4 w-4 mr-2">➖</span>
+            Désaffecter Chauffeur
+          </button>
+        } @else {
+          <button (click)="openAssignDriverModal()" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+            <span class="h-4 w-4 mr-2">'➕</span>
+            Affecter un chauffeur
+          </button>
+
         }
-        <!-- Condition pour Désaffecter Chauffeur -->
-        @if (colis()?.assignedDriverUserId && !['livre', 'echec', 'annule'].includes(colis()?.status)) {
-        <button
-                (click)="handleUnassignDriver()"
-                class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-          <!-- Icône UserMinus -->
-          <span class="h-4 w-4 mr-2">➖</span>
-          Désaffecter Chauffeur
-        </button>
-        }
+        <!-- Bouton pour affecter un chauffeur (ou réaffecter) -->
+
       </div>
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-3">
-      <!-- Left column - Details -->
-      <div class="lg:col-span-2 space-y-6">
+    <!-- Informations Boutique & Client -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="space-y-6 lg:col-span-2">
         <!-- Shop & Client Info -->
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <div class="flex items-center gap-2 mb-4">
-            <!-- Icône Store -->
             <span class="h-5 w-5">🏪</span>
             <h3 class="text-lg font-semibold">Informations Boutique & Client</h3>
           </div>
@@ -84,25 +78,21 @@
         <!-- Pickup -->
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <div class="flex items-center gap-2 mb-4">
-            <!-- Icône MapPin -->
             <span class="h-5 w-5 text-blue-600">📍</span>
             <h3 class="text-lg font-semibold">Ramassage</h3>
           </div>
           <div class="space-y-3">
             <div class="flex items-start gap-3">
-              <!-- Icône MapPin -->
               <span class="h-4 w-4 mt-1 text-gray-500">📍</span>
-              <p>{{ colis()!.pickup?.address }}</p>
+              <p>{{ colis()!.pickup?.address || 'N/A' }}</p>
             </div>
             <div class="flex items-center gap-3">
-              <!-- Icône UserIcon -->
               <span class="h-4 w-4 text-gray-500">👤</span>
-              <p>{{ colis()!.pickup?.contactName }}</p>
+              <p>{{ colis()!.pickup?.contactName || 'N/A' }}</p>
             </div>
             <div class="flex items-center gap-3">
-              <!-- Icône Phone -->
               <span class="h-4 w-4 text-gray-500">📞</span>
-              <p>{{ colis()!.pickup?.contactPhone }}</p>
+              <p>{{ colis()!.pickup?.contactPhone || 'N/A' }}</p>
             </div>
           </div>
         </div>
@@ -110,25 +100,21 @@
         <!-- Dropoff -->
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <div class="flex items-center gap-2 mb-4">
-            <!-- Icône MapPin -->
             <span class="h-5 w-5 text-red-600">📍</span>
             <h3 class="text-lg font-semibold">Livraison</h3>
           </div>
           <div class="space-y-3">
             <div class="flex items-start gap-3">
-              <!-- Icône MapPin -->
               <span class="h-4 w-4 mt-1 text-gray-500">📍</span>
-              <p>{{ colis()!.dropoff?.address }}</p>
+              <p>{{ colis()!.dropoff?.address || 'N/A' }}</p>
             </div>
             <div class="flex items-center gap-3">
-              <!-- Icône UserIcon -->
               <span class="h-4 w-4 text-gray-500">👤</span>
-              <p>{{ colis()!.dropoff?.contactName }}</p>
+              <p>{{ colis()!.dropoff?.contactName || 'N/A' }}</p>
             </div>
             <div class="flex items-center gap-3">
-              <!-- Icône Phone -->
               <span class="h-4 w-4 text-gray-500">📞</span>
-              <p>{{ colis()!.dropoff?.contactPhone }}</p>
+              <p>{{ colis()!.dropoff?.contactPhone || 'N/A' }}</p>
             </div>
           </div>
         </div>
@@ -136,14 +122,17 @@
         <!-- Package -->
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <div class="flex items-center gap-2 mb-4">
-            <!-- Icône Package -->
             <span class="h-5 w-5">📦</span>
             <h3 class="text-lg font-semibold">Colis</h3>
           </div>
           <div class="space-y-3">
             <div class="flex items-center gap-3">
               <span class="text-gray-500">Poids:</span>
-              <span class="font-medium">{{ colis()!.package?.weight }} kg</span>
+              <span class="font-medium">{{ colis()!.package?.weight || 'N/A' }} kg</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-gray-500">Dimensions:</span>
+              <span class="font-medium">{{ colis()!.package?.dimensions || 'N/A' }}</span>
             </div>
           </div>
         </div>
@@ -154,7 +143,6 @@
         <!-- Assignment -->
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <div class="flex items-center gap-2 mb-4">
-            <!-- Icône Truck -->
             <span class="h-5 w-5">🚚</span>
             <h3 class="text-lg font-semibold">Affectation</h3>
           </div>
@@ -164,20 +152,32 @@
               <p class="font-medium">{{ getDriverName() }}</p>
               <span class="text-sm text-gray-500">Mail</span>
               <p class="font-medium">{{ getDriverMail() }}</p>
-
             </div>
-            @if (colis()?.updatedAt && !['demande'].includes(colis()?.status)) {
-            <div >
-              <span class="text-sm text-gray-500">Dernière mise à jour</span>
-                <p class="font-medium">
-                  {{ colis()!.updatedAt | date:'shortDate' }}
-                </p>
-            </div>
+            @if (getDriverAvailability() !== 'N/A') {
+              <div class="nt-1 px-2.5 py-0.5 rounded-full text-xs font-medium"
+                   [ngClass]="{
+                     'bg-green-100 text-green-800': getDriverAvailability() === 'available',
+                     'bg-yellow-100 text-yellow-800': getDriverAvailability() === 'busy',
+                     'bg-red-100 text-red-800': getDriverAvailability() === 'offline'
+                   }">
+                {{ getDriverAvailability() }}
+              </div>
             }
           </div>
         </div>
 
-        <!-- Timeline -->
+        <!-- Dernière mise à jour -->
+        @if (colis()!.updatedAt && !['demande'].includes(colis()!.status)) {
+          <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Dernière mise à jour</h3>
+            <div class="space-y-3">
+              <p class="text-sm text-gray-500">Dernière mise à jour</p>
+              <p class="font-medium">{{ colis()!.updatedAt | date:'shortDate' }}</p>
+            </div>
+          </div>
+        }
+
+        <!-- Progression du statut -->
         <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
           <h3 class="text-lg font-semibold mb-4">Progression</h3>
           <ul class="space-y-2">
@@ -192,5 +192,15 @@
         </div>
       </div>
     </div>
+
+    <!-- Modal d'affectation du chauffeur -->
+    @if (showAssignDriverModal()) {
+      <app-assign-driver-modal
+        [colisId]="colis()!._id"
+        [colisShortId]="colis()!._id?.slice(-8).toUpperCase()"
+        (close)="closeAssignDriverModal()"
+        (driverAssigned)="onDriverAssigned($event)"
+      ></app-assign-driver-modal>
+    }
   }
 </div>

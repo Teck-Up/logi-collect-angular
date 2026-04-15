@@ -10,12 +10,17 @@
     <div class="relative">
       <input
         type="text"
-        placeholder="Rechercher..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        placeholder="Rechercher ID, boutique, client..."
         class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
       <span class="absolute left-3 top-2.5 text-gray-400">🔍</span>
     </div>
 
-    <select class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <select
+      [ngModel]="selectedStatus()"
+      (ngModelChange)="selectedStatus.set($event)"
+      class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
       <option value="">Tous les statuts</option>
       <option value="DEMANDE">Demande</option>
       <option value="AFFECTE">Affecté</option>
@@ -26,9 +31,14 @@
       <option value="ANNULE">Annulé</option>
     </select>
 
-    <select class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <select
+      [ngModel]="selectedDriverId()"
+      (ngModelChange)="selectedDriverId.set($event)"
+      class="w-full px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
       <option value="">Tous les chauffeurs</option>
-      <!-- On pourra boucler sur les chauffeurs ici plus tard -->
+      @for (driver of drivers(); track driver._id) {
+        <option [value]="driver._id">{{ driver.fullName }}</option>
+      }
     </select>
   </div>
 
@@ -46,19 +56,21 @@
       </tr>
       </thead>
       <tbody class="bg-white divide-y divide-gray-200">
-        @for (item of colis; track item.id) {
+        @for (item of filteredColis(); track item._id) {
           <!-- Ce bloc s'affiche s'il y a des colis -->
           <tr>
-            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">{{ item.id }}</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Boutique A</td> <!-- On pourra dynamiser plus tard -->
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ item.destinataire }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600">{{ item._id }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{item.shopId.shopName}}</td> <!-- On pourra dynamiser plus tard -->
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ item.clientId.fullName }}</td>
             <td class="px-6 py-4 whitespace-nowrap">
-        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-          {{ item.statut }}
+        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100">
+          {{ item.status }}
         </span>
             </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Chauffeur X</td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-600 hover:underline cursor-pointer">Détails</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.assignedDriverUserId?.fullName ?? 'Non assigné' }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-600 hover:underline cursor-pointer">
+              <button (click)="voirDetailsColis(item._id)" class="text-indigo-600 hover:text-indigo-900">Détails</button>
+            </td>
           </tr>
         } @empty {
           <!-- Ce bloc s'affiche AUTOMATIQUEMENT si la liste est vide -->

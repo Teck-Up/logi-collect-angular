@@ -9,7 +9,11 @@ import {
   GestionBoutiquesComponent
 } from './fonctionnalites/admin/gestion-boutiques.component/gestion-boutiques.component';
 import { AccueilAdminComponent } from './fonctionnalites/admin/accueil-admin.component/accueil-admin.component';
-import { ColisDetailsComponent } from './fonctionnalites/admin/colis-details.component/colis-details.component'; // Correction du chemin d'importation si nécessaire
+import { ColisDetailsComponent } from './fonctionnalites/admin/colis-details.component/colis-details.component';
+import { GestionClientsComponent } from './fonctionnalites/admin/gestion-clients.component/gestion-clients.component';
+import {
+  GestionUtilisateursComponent
+} from './fonctionnalites/admin/gestion-utilisateurs.component/gestion-utilisateurs.component'; // Correction du chemin d'importation si nécessaire
 
 export const routes: Routes = [
 
@@ -20,8 +24,9 @@ export const routes: Routes = [
     children: [
       { path: 'accueil', component: AccueilAdminComponent },
       { path: 'colis', component: GestionColisComponent },
-      { path: 'chauffeurs', component: GestionChauffeursComponent },
+      { path: 'utilisateurs', component: GestionUtilisateursComponent },
       { path: 'boutiques', component: GestionBoutiquesComponent },
+      { path: 'client', component: GestionClientsComponent },
       // CORRECTION ICI : Le chemin doit être relatif à 'admin'
       { path: 'colis/:id', component: ColisDetailsComponent },
       { path: '', redirectTo: 'accueil', pathMatch: 'full' }
