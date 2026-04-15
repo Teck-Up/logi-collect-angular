@@ -1,7 +1,14 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { Colis, UpdateColisDto } from '../../partage/types';
+
+interface ApiResponse<T> {
+  success: boolean;
+  data: T;
+  message?: string;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -56,6 +63,14 @@ export class ColisService {
       })
     );
   }
+  updateColisStatus(colisId: string, newStatus: string): Observable<ApiResponse<Colis>> {
+    return this.http.patch<ApiResponse<Colis>>(`${this.apiUrl}/${colisId}/status`, { status: newStatus } ).pipe(
+      catchError(error => {
+        console.error(`Erreur lors de la mise à jour du statut du colis ${colisId}:`, error);
+        return throwError(() => new Error(error.error?.message || `Erreur serveur lors de la mise à jour du statut du colis ${colisId}.`));
+      })
+    );
+  }
 
   assignDriver(colisId: string, driverId: string): Observable<any> {
     const url = `${this.apiUrl}/${colisId}/assign`; // Assurez-vous que cet endpoint correspond à votre backend
@@ -67,6 +82,22 @@ export class ColisService {
           console.error('Format de réponse inattendu lors de l\'affectation du chauffeur:', response);
           throw new Error(response.message || 'Erreur inconnue lors de l\'affectation du chauffeur.');
         }
+      })
+    );
+  }
+
+  getColisByDriver(driverId: string, status?: string): Observable<ApiResponse<any[]>> {
+    let params = new HttpParams();
+    // Le nom du paramètre dans l'URL doit correspondre à votre API, ici 'driverId'
+    params = params.append('driverId', driverId);
+    if (status) {
+      params = params.append('status', status);
+    }
+
+    return this.http.get<ApiResponse<any[]>>(this.apiUrl, { params } ).pipe(
+      catchError(error => {
+        console.error(`Erreur lors de la récupération des colis pour le chauffeur ${driverId}:`, error);
+        return throwError(() => new Error(error.error?.message || `Erreur serveur lors de la récupération des colis pour le chauffeur ${driverId}.`));
       })
     );
   }

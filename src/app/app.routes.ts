@@ -13,7 +13,12 @@ import { ColisDetailsComponent } from './fonctionnalites/admin/colis-details.com
 import { GestionClientsComponent } from './fonctionnalites/admin/gestion-clients.component/gestion-clients.component';
 import {
   GestionUtilisateursComponent
-} from './fonctionnalites/admin/gestion-utilisateurs.component/gestion-utilisateurs.component'; // Correction du chemin d'importation si nécessaire
+} from './fonctionnalites/admin/gestion-utilisateurs.component/gestion-utilisateurs.component';
+import {
+  DriverDashboardComponent
+} from './fonctionnalites/driver/driver-dashboard.component/driver-dashboard.component';
+import { DriverLayoutComponent } from './fonctionnalites/driver/driver-layout.component/driver-layout.component';
+import { DriverColisComponent } from './fonctionnalites/driver/driver-colis.component/driver-colis.component'; // Correction du chemin d'importation si nécessaire
 
 export const routes: Routes = [
 
@@ -27,12 +32,19 @@ export const routes: Routes = [
       { path: 'utilisateurs', component: GestionUtilisateursComponent },
       { path: 'boutiques', component: GestionBoutiquesComponent },
       { path: 'client', component: GestionClientsComponent },
-      // CORRECTION ICI : Le chemin doit être relatif à 'admin'
       { path: 'colis/:id', component: ColisDetailsComponent },
       { path: '', redirectTo: 'accueil', pathMatch: 'full' }
     ]
   },
+  { // Route parente pour le dashboard
+    path: 'chauffeur',
+    component: DriverDashboardComponent,
+    children: [
+      { path: 'accueil', component: DriverLayoutComponent },
+      { path: 'colis/:id', component: DriverColisComponent },
+      { path: '', redirectTo: 'accueil', pathMatch: 'full' }
+    ]
+  },
   { path: 'boutique', component: ConnexionComponent },
-  { path: 'chauffeur', component: ConnexionComponent },
   { path: '', redirectTo: 'connexion', pathMatch: 'full' },
 ];

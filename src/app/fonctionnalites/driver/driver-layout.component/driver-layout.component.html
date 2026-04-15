@@ -1,0 +1,81 @@
+
+
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+  <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex justify-between items-start">
+    <div>
+      <p class="text-sm text-gray-500">Colis Assignés</p>
+      <p class="text-2xl font-bold">{{ stats().assigned }}</p>
+    </div>
+    <span class="text-xl">📦</span>
+  </div>
+
+  <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex justify-between items-start">
+    <div>
+      <p class="text-sm text-gray-500">En Cours</p>
+      <p class="text-2xl font-bold">{{ stats().inProgress }}</p>
+    </div>
+    <span class="text-xl">🚚</span>
+  </div>
+
+  <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex justify-between items-start">
+    <div>
+      <p class="text-sm text-gray-500">Livrés</p>
+      <p class="text-2xl font-bold">{{ stats().delivered }}</p>
+    </div>
+    <span class="text-xl text-green-500">✔</span>
+  </div>
+
+  <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm flex justify-between items-start">
+    <div>
+      <p class="text-sm text-gray-500">Échecs</p>
+      <p class="text-2xl font-bold">{{ stats().failed }}</p>
+    </div>
+    <span class="text-xl text-red-500">ⓧ</span>
+  </div>
+</div>
+
+<!-- Active Colis Table -->
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+  <div class="p-6 border-b border-gray-100">
+    <h3 class="text-xl font-bold text-gray-800">Colis Actifs</h3>
+  </div>
+  <table class="w-full text-left">
+    <thead class="bg-slate-100 text-gray-600 text-xs font-bold uppercase">
+    <tr>
+      <th class="px-6 py-4">ID Colis</th>
+      <th class="px-6 py-4">Ramassage</th>
+      <th class="px-6 py-4">Livraison</th>
+      <th class="px-6 py-4">Statut</th>
+      <th class="px-6 py-4">Créé le</th>
+      <th class="px-6 py-4 text-center">Actions</th>
+    </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      @for (colis of activeColis(); track colis._id) {
+        <tr class="hover:bg-gray-50">
+          <td class="px-6 py-4 text-blue-600 font-medium text-sm">{{ colis._id.substring(0,8) }}</td>
+          <td class="px-6 py-4 text-sm text-gray-700">{{ colis.pickup.address }}</td>
+          <td class="px-6 py-4 text-sm text-gray-700">{{ colis.dropoff.address }}</td>
+          <td class="px-6 py-4">
+                <span  [ngClass]="{
+        'bg-blue-100 text-blue-800': colis.status === 'demande',
+        'bg-yellow-100 text-yellow-800': colis.status === 'affecte',
+        'bg-orange-100 text-orange-800': colis.status === 'ramasse',
+        'bg-purple-100 text-purple-800': colis.status === 'en_route',
+        'bg-green-100 text-green-800': colis.status === 'livre',
+        'bg-red-100 text-red-800': colis.status === 'echec',
+        'bg-gray-100 text-gray-800': colis.status === 'annule'
+      }"  class="px-3 py-1  font-bold rounded-full">
+                  {{ colis.status }}
+                </span>
+          </td>
+          <td class="px-6 py-4 text-sm text-gray-500">{{ colis.createdAt | date: 'dd-MM-yyyy' }}</td>
+          <td class="px-6 py-4 text-center">
+            <button (click)="voirDetailsColis(colis._id)" class="text-indigo-600 hover:text-indigo-900">Détails</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
